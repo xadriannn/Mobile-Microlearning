@@ -1,0 +1,994 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WELAI — Interactive Gameplay Prototype & 22-Screen Showcase</title>
+  <style>
+    :root {
+      --bg: #eff6ff;
+      --surface: #ffffff;
+      --border: #d7e4f8;
+      --ink: #0f172a;
+      --muted: #475569;
+      --blue: #1d7df2;
+      --blue-dark: #1358be;
+      --blue-soft: #e6f2ff;
+      --purple: #7c3aed;
+      --purple-soft: #f3ecff;
+      --green: #16a34a;
+      --green-soft: #dcfce7;
+      --amber: #f59e0b;
+      --amber-soft: #fef3c7;
+      --shadow-lg: 0 24px 60px rgba(15, 23, 42, 0.14);
+      --shadow-sm: 0 6px 18px rgba(15, 23, 42, 0.06);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at 12% 10%, #dbeafe 0%, #eff6ff 42%, #f8fafc 100%);
+      color: var(--ink);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Top Header */
+    header {
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .brand-badge {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #1d7df2, #7c3aed);
+      color: #fff;
+      font-weight: 800;
+      font-size: 18px;
+      display: grid;
+      place-items: center;
+      box-shadow: 0 6px 16px rgba(29, 125, 242, 0.32);
+    }
+    .brand h1 { font-size: 17px; font-weight: 800; letter-spacing: -0.02em; }
+    .brand p { font-size: 12px; color: var(--muted); }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .pill-btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      transition: all 0.16s ease;
+    }
+    .pill-btn:hover { background: var(--blue-soft); border-color: #93c5fd; }
+    .pill-btn.active {
+      background: var(--blue);
+      color: #fff;
+      border-color: var(--blue);
+      box-shadow: 0 6px 14px rgba(29, 125, 242, 0.25);
+    }
+
+    /* Main Workspace */
+    .workspace {
+      flex: 1;
+      max-width: 1360px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 22px 24px 32px;
+      display: grid;
+      grid-template-columns: 310px minmax(340px, 420px) 1fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    /* Left Screen Navigator */
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+    }
+    .panel-head {
+      padding: 16px 18px 12px;
+      border-bottom: 1px solid #eef2f9;
+    }
+    .panel-head h2 { font-size: 14px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; color: var(--blue-dark); }
+    .chapter-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 10px;
+    }
+    .chap-btn {
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 5px 9px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .chap-btn.active { background: var(--blue); color: #fff; border-color: var(--blue); }
+
+    .screen-list {
+      max-height: 640px;
+      overflow-y: auto;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .screen-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 11px;
+      border-radius: 14px;
+      border: 1px solid transparent;
+      background: transparent;
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.15s;
+      width: 100%;
+    }
+    .screen-item:hover { background: #f1f7fe; }
+    .screen-item.active {
+      background: var(--blue-soft);
+      border-color: #93c5fd;
+    }
+    .screen-num {
+      width: 28px;
+      height: 28px;
+      border-radius: 9px;
+      background: #e2e8f0;
+      color: #334155;
+      font-size: 11px;
+      font-weight: 800;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+    .screen-item.active .screen-num { background: var(--blue); color: #fff; }
+    .screen-meta { min-width: 0; flex: 1; }
+    .screen-meta .t { font-size: 13px; font-weight: 700; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .screen-meta .s { font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    /* Center Phone Mockup */
+    .phone-stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+    .phone-bezel {
+      position: relative;
+      width: 368px;
+      background: #0f172a;
+      border-radius: 44px;
+      padding: 12px;
+      box-shadow: 0 28px 65px rgba(15, 23, 42, 0.28), inset 0 0 0 2px #334155;
+    }
+    .phone-notch {
+      position: absolute;
+      top: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 96px;
+      height: 20px;
+      background: #0f172a;
+      border-radius: 999px;
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      padding-right: 10px;
+      pointer-events: none;
+    }
+    .phone-cam {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #1e293b;
+      box-shadow: inset 0 0 0 1px #475569;
+    }
+    .phone-viewport {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 642 / 1062;
+      border-radius: 33px;
+      overflow: hidden;
+      background: #0b1228;
+      user-select: none;
+    }
+    .phone-viewport img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: opacity 0.18s ease;
+    }
+    .hotspot-layer {
+      position: absolute;
+      inset: 0;
+      z-index: 6;
+    }
+    .hotspot {
+      position: absolute;
+      border-radius: 14px;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      border: 2px solid transparent;
+      background: transparent;
+    }
+    .show-hotspots .hotspot {
+      border: 2px dashed rgba(29, 125, 242, 0.85);
+      background: rgba(29, 125, 242, 0.14);
+      box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.55);
+      animation: pulseRing 2.1s infinite;
+    }
+    .hotspot:hover {
+      border: 2px solid #22c55e !important;
+      background: rgba(34, 197, 94, 0.20) !important;
+    }
+    .hotspot-tip {
+      position: absolute;
+      bottom: calc(100% + 5px);
+      left: 50%;
+      transform: translateX(-50%);
+      background: #0f172a;
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 8px;
+      border-radius: 8px;
+      white-space: nowrap;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.14s;
+      z-index: 20;
+    }
+    .hotspot:hover .hotspot-tip { opacity: 1; }
+    @keyframes pulseRing {
+      0%, 100% { box-shadow: 0 0 0 2px rgba(29, 125, 242, 0.35); }
+      50% { box-shadow: 0 0 0 6px rgba(29, 125, 242, 0.10); }
+    }
+
+    .phone-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 8px 14px;
+      border-radius: 999px;
+      box-shadow: var(--shadow-sm);
+    }
+    .nav-btn {
+      border: none;
+      background: var(--blue-soft);
+      color: var(--blue-dark);
+      font-weight: 800;
+      font-size: 13px;
+      padding: 7px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .nav-btn:hover { background: var(--blue); color: #fff; }
+    .counter-pill {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--ink);
+      min-width: 72px;
+      text-align: center;
+    }
+
+    /* Right Inspector Panel */
+    .inspector {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .info-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 20px 22px;
+      box-shadow: var(--shadow-sm);
+    }
+    .badges-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .tag {
+      font-size: 11px;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+      letter-spacing: 0.03em;
+    }
+    .tag-blue { background: var(--blue-soft); color: var(--blue-dark); }
+    .tag-purple { background: var(--purple-soft); color: var(--purple); }
+    .tag-green { background: var(--green-soft); color: var(--green); }
+    .info-card h2 { font-size: 22px; font-weight: 800; margin-bottom: 8px; letter-spacing: -0.02em; }
+    .info-card .desc { font-size: 14px; line-height: 1.62; color: var(--muted); margin-bottom: 16px; }
+    .section-lbl {
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--blue-dark);
+      margin-bottom: 8px;
+    }
+    .feat-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+    .feat-list li {
+      font-size: 13.5px;
+      line-height: 1.5;
+      color: var(--ink);
+      padding-left: 22px;
+      position: relative;
+    }
+    .feat-list li::before {
+      content: "✓";
+      position: absolute;
+      left: 0;
+      top: 0;
+      color: var(--green);
+      font-weight: 900;
+    }
+    .jump-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .jump-chip {
+      border: 1px solid #bfdbfe;
+      background: #f0f7ff;
+      color: var(--blue-dark);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 7px 12px;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .jump-chip:hover {
+      background: var(--blue);
+      color: #fff;
+      border-color: var(--blue);
+    }
+
+    /* Gallery Overlay View */
+    .gallery-view {
+      display: none;
+      max-width: 1360px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 24px;
+    }
+    .gallery-view.open { display: block; }
+    .workspace.hidden { display: none; }
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 18px;
+    }
+    .gal-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 12px;
+      box-shadow: var(--shadow-sm);
+      cursor: pointer;
+      transition: transform 0.16s, box-shadow 0.16s;
+    }
+    .gal-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-lg); }
+    .gal-card img {
+      width: 100%;
+      aspect-ratio: 642 / 1062;
+      object-fit: cover;
+      border-radius: 12px;
+      border: 1px solid #e2e8f0;
+      margin-bottom: 10px;
+    }
+    .gal-card .gn { font-size: 11px; font-weight: 800; color: var(--blue); }
+    .gal-card .gt { font-size: 13.5px; font-weight: 800; color: var(--ink); margin-top: 2px; }
+    .gal-card .gs { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+
+    @media (max-width: 1100px) {
+      .workspace { grid-template-columns: 1fr; justify-items: center; }
+      .panel, .inspector { width: 100%; max-width: 680px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <div class="brand-badge">W</div>
+      <div>
+        <h1>WELAI — Interactive Gameplay Prototype</h1>
+        <p>Simulasi Alur Lengkap Aplikasi Edukasi Coding &amp; AI (22 Layar Asli Unity Play Mode)</p>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button id="btnToggleHotspots" class="pill-btn active" onclick="toggleHotspots()">🎯 Hotspot Klik: ON</button>
+      <button id="btnModeProto" class="pill-btn active" onclick="setViewMode('proto')">📱 Simulasi HP</button>
+      <button id="btnModeGallery" class="pill-btn" onclick="setViewMode('gallery')">🖼️ Galeri 22 Layar</button>
+    </div>
+  </header>
+
+  <main id="protoWorkspace" class="workspace">
+    <!-- Left Navigator -->
+    <aside class="panel">
+      <div class="panel-head">
+        <h2>Alur Layar Gameplay (22)</h2>
+        <div class="chapter-tabs" id="chapterTabs"></div>
+      </div>
+      <div class="screen-list" id="screenList"></div>
+    </aside>
+
+    <!-- Center Phone Mockup -->
+    <section class="phone-stage">
+      <div class="phone-bezel">
+        <div class="phone-notch"><div class="phone-cam"></div></div>
+        <div id="phoneViewport" class="phone-viewport show-hotspots">
+          <img id="phoneImg" src="screenshots/01_splash_screen.png" alt="WELAI Screen" />
+          <div id="hotspotLayer" class="hotspot-layer"></div>
+        </div>
+      </div>
+      <div class="phone-controls">
+        <button class="nav-btn" onclick="stepScreen(-1)">← Sebelumnya</button>
+        <div class="counter-pill" id="counterPill">01 / 22</div>
+        <button class="nav-btn" onclick="stepScreen(1)">Berikutnya →</button>
+      </div>
+    </section>
+
+    <!-- Right Feature Inspector -->
+    <aside class="inspector">
+      <div class="info-card">
+        <div class="badges-row" id="infoBadges"></div>
+        <h2 id="infoTitle">-</h2>
+        <p class="desc" id="infoDesc">-</p>
+        <div class="section-lbl">Fitur &amp; Mekanik Utama</div>
+        <ul class="feat-list" id="infoFeatures"></ul>
+        <div class="section-lbl">Navigasi Cepat (Klik Hotspot di Layar HP atau Pilih Tujuan)</div>
+        <div class="jump-chips" id="jumpChips"></div>
+      </div>
+
+      <div class="info-card">
+        <div class="section-lbl">Ringkasan Arsitektur Gameplay WELAI</div>
+        <p class="desc" style="margin-bottom:0">
+          WELAI mengintegrasikan <strong>9 Unity Scene</strong>, <strong>7 Modul Microlearning</strong> (105 soal kuis adaptif berbasis Kurikulum KKA Kemendikdasmen),
+          <strong>Dynamic Randomized Power-Up + Mystery Chest tiap 4 soal</strong>, <strong>4 Arena Mini-Game Praktik</strong> (<em>Coding Puzzle, Robot Maze, Debugging, &amp; Train Your AI</em>),
+          serta sistem <strong>31 Achievement, Wardrobe Koin, &amp; Profil</strong> secara 100% offline di Android.
+        </p>
+      </div>
+    </aside>
+  </main>
+
+  <section id="galleryView" class="gallery-view">
+    <div class="gallery-grid" id="galleryGrid"></div>
+  </section>
+
+  <script>
+    const BOTTOM_NAV_HOTSPOTS = [
+      { label: "Tab Home", x: 1, y: 92, w: 19, h: 8, target: "03" },
+      { label: "Tab Learn (Peta Belajar)", x: 21, y: 92, w: 19, h: 8, target: "04" },
+      { label: "Tab Practice (Mini-Game)", x: 41, y: 92, w: 19, h: 8, target: "14" },
+      { label: "Tab Achievement", x: 61, y: 92, w: 19, h: 8, target: "21" },
+      { label: "Tab Profil & Pengaturan", x: 81, y: 92, w: 19, h: 8, target: "22" }
+    ];
+
+    const MINIGAME_TABS_HOTSPOTS = [
+      { label: "Back ke Practice Hub", x: 2, y: 2, w: 11, h: 6, target: "14" },
+      { label: "Mode Coding Puzzle", x: 4, y: 11, w: 22, h: 5, target: "15" },
+      { label: "Mode Robot Maze", x: 27, y: 11, w: 22, h: 5, target: "16" },
+      { label: "Mode Debugging", x: 50, y: 11, w: 22, h: 5, target: "17" },
+      { label: "Mode Train Your AI", x: 73, y: 11, w: 23, h: 5, target: "18" }
+    ];
+
+    const SCREENS = [
+      {
+        id: "01", chapter: "onboarding", chapterLabel: "1. Onboarding & Home",
+        title: "Splash Screen WELAI", scene: "SplashScene.unity",
+        file: "screenshots/01_splash_screen.png",
+        desc: "Layar pembuka bertema antariksa dengan maskot robot 3D WELAI dan bilah pemuatan otomatis yang menginisialisasi data profil pemain, konten 7 modul, serta konfigurasi audio lokal.",
+        features: [
+          "Memuat seluruh aset modul KKA dan profil lokal via AppBootstrapper & GameDataManager.",
+          "Transisi otomatis ke layar Welcome Onboarding untuk pemain baru atau langsung ke Home bagi pemain lama.",
+          "Didesain khusus untuk orientasi Portrait mobile Android (9:16 – 20:9)."
+        ],
+        hotspots: [
+          { label: "Lanjut ke Welcome Onboarding", x: 10, y: 74, w: 80, h: 20, target: "02" }
+        ]
+      },
+      {
+        id: "02", chapter: "onboarding", chapterLabel: "1. Onboarding & Home",
+        title: "Welcome Onboarding", scene: "SplashScene.unity",
+        file: "screenshots/02_onboarding_welcome.png",
+        desc: "Layar penyambutan bergaya Duolingo Light & Clean yang memperkenalkan petualangan Coding & AI bersama robot WELAI sebelum siswa masuk ke halaman utama.",
+        features: [
+          "Menampilkan identitas WELAI Adventure, Code, dan AI Lab secara ramah siswa SMP.",
+          "Tombol utama 'Mulai Petualangan' memandu pengguna baru mengisi nama profil lalu menuju Home Dashboard."
+        ],
+        hotspots: [
+          { label: "Mulai Petualangan → Home", x: 10, y: 80, w: 80, h: 10, target: "03" }
+        ]
+      },
+      {
+        id: "03", chapter: "onboarding", chapterLabel: "1. Onboarding & Home",
+        title: "Home Dashboard", scene: "HomeScene.unity",
+        file: "screenshots/03_home_dashboard.png",
+        desc: "Pusat komando belajar harian siswa: menampilkan statistik XP, Koin, Streak harian, kartu rekomendasi Lesson utama, progress belajar, serta 3 Misi Harian (Daily Quest).",
+        features: [
+          "Header profil dengan Level badge, tombol Pengaturan, serta 3 kartu stat (XP, Koin, Streak Hari).",
+          "Kartu Hero 'LANJUTKAN BELAJAR' langsung membawa siswa ke modul aktif berikutnya.",
+          "Panel Misi Harian (Daily Quest) yang memberi bonus XP saat menyelesaikan lesson atau mini-game."
+        ],
+        hotspots: [
+          { label: "Buka Pengaturan / Profil", x: 84, y: 2, w: 13, h: 6, target: "22" },
+          { label: "Lanjutkan Belajar → Materi", x: 8, y: 31, w: 84, h: 9, target: "05" },
+          { label: "Lihat Peta Belajar", x: 8, y: 42, w: 84, h: 14, target: "04" },
+          ...BOTTOM_NAV_HOTSPOTS
+        ]
+      },
+      {
+        id: "04", chapter: "onboarding", chapterLabel: "1. Onboarding & Home",
+        title: "Peta Belajar Terpadu (Learning Path)", scene: "LearningMapScene.unity",
+        file: "screenshots/04_learning_path_map.png",
+        desc: "Peta perjalanan belajar berurutan bergaya sky-path yang menggabungkan 7 Modul Microlearning (Berpikir Komputasional hingga Etika & Proyek AI) bersama titik Mini-Game terintegrasi.",
+        features: [
+          "Navigasi Dunia (Coding Planet, Logic Forest, Looping City, AI Lab) dengan progress bar real-time.",
+          "Indikator status jelas: centang hijau (tuntas), label 'MULAI!' (aktif), dan gembok (terkunci sampai tahap sebelumnya selesai).",
+          "Maskot robot WELAI berdiri mendampingi di tahap aktif pemain."
+        ],
+        hotspots: [
+          { label: "Buka Modul 1 (Materi)", x: 25, y: 31, w: 46, h: 13, target: "05" },
+          { label: "Mainkan Mini-Game Coding Puzzle", x: 52, y: 42, w: 36, h: 14, target: "15" },
+          { label: "Buka Modul 2 (Materi)", x: 52, y: 72, w: 36, h: 14, target: "05" },
+          ...BOTTOM_NAV_HOTSPOTS
+        ]
+      },
+      {
+        id: "05", chapter: "quiz", chapterLabel: "2. Materi & Kuis Power-Up",
+        title: "Microlearning — Slide Materi Interaktif", scene: "MicrolearningScene.unity",
+        file: "screenshots/05_microlearning_materi.png",
+        desc: "Penyajian materi singkat berbasis microlearning (Pengenalan → Konsep → Contoh → Rangkuman → Tantangan) dilengkapi diagram interaktif yang bisa diketuk siswa sebelum memulai kuis.",
+        features: [
+          "Stepper 5 tahap di bagian atas menjaga siswa selalu tahu posisi belajarnya (Langkah 1/23).",
+          "Diagram interaktif (Alur Berpikir Komputasional) membantu pemahaman visual tanpa teks panjang.",
+          "Dilengkapi toggle suara dan penghitung XP berjalan di header."
+        ],
+        hotspots: [
+          { label: "Kembali ke Peta Belajar", x: 3, y: 3, w: 12, h: 6, target: "04" },
+          { label: "Lanjutkan → Bekal Awal Kuis", x: 18, y: 88, w: 78, h: 8, target: "06" }
+        ]
+      },
+      {
+        id: "06", chapter: "quiz", chapterLabel: "2. Materi & Kuis Power-Up",
+        title: "Random Initial Power-Up Reveal (One-Time)", scene: "MicrolearningScene.unity",
+        file: "screenshots/06_quiz_initial_powerup.png",
+        desc: "Animasi pembukaan bekal awal Power-Up yang hanya muncul 1 kali saat pemain pertama kali memulai kuis. Sistem melakukan weighted random deterministik terikat Player ID.",
+        features: [
+          "Memberikan kombinasi acak 4 jenis Power-Up (Hint 0–2, Retry 0–2, Shield 0–2, Double XP 0–3) secara adil & anti-eksploitasi restart.",
+          "Keempat kartu tampil satu per satu dengan animasi pop-in & pesan motivasi dari Robot WELAI.",
+          "Data disimpan permanen di PlayerProfile (Single Source of Truth)."
+        ],
+        hotspots: [
+          { label: "Mulai Petualangan → Soal Kuis", x: 12, y: 74, w: 76, h: 10, target: "07" }
+        ]
+      },
+      {
+        id: "07", chapter: "quiz", chapterLabel: "2. Materi & Kuis Power-Up",
+        title: "Quiz Gameplay — Tantangan 15 Soal", scene: "MicrolearningScene.unity",
+        file: "screenshots/07_quiz_gameplay.png",
+        desc: "Layar kuis interaktif dengan 3 HP (Hati), timer countdown, tombol Power-Up Drawer, kartu pertanyaan lengkap dengan slot jawaban, serta 4 pilihan jawaban taktil A/B/C/D.",
+        features: [
+          "Total 105 soal di 7 modul (15 soal/modul) dengan sistem combo, XP instan, dan umpan balik edukatif tiap jawaban.",
+          "Tombol 'Power-Up (4) ★' membuka inventaris bantuan secara real-time.",
+          "Terintegrasi dengan Mystery Chest tiap 4 soal, Recovery Card, Checkpoint, dan Out-of-HP Rescue."
+        ],
+        hotspots: [
+          { label: "Buka Power-Up Drawer", x: 64, y: 11, w: 32, h: 6, target: "08" },
+          { label: "Jawab Soal → Picu Mystery Chest", x: 6, y: 50, w: 88, h: 42, target: "09" }
+        ]
+      },
+      {
+        id: "08", chapter: "quiz", chapterLabel: "2. Materi & Kuis Power-Up",
+        title: "Power-Up Inventory Drawer", scene: "MicrolearningScene.unity",
+        file: "screenshots/08_quiz_powerup_drawer.png",
+        desc: "Laci inventaris Power-Up dinamis dengan batas maksimal 2 per item (total 8 stok) dan 4 status tombol yang jelas: PAKAI, SIAGA, HABIS, dan AKTIF.",
+        features: [
+          "Hint Power (hapus 2 opsi salah), Retry Token (ulang otomatis tanpa kurangi HP), Shield (lindungi 1 HP), Double XP (gandakan XP).",
+          "Item berjumlah 0/2 otomatis terkunci ('HABIS') tanpa celah beli koin — murni dari Random Roll & Mystery Chest.",
+          "Badge ungu kanan atas menampilkan total stok real-time ('★ Stok: 4/8')."
+        ],
+        hotspots: [
+          { label: "Tutup Drawer → Kembali ke Kuis", x: 84, y: 24, w: 10, h: 6, target: "07" },
+          { label: "Pakai Hint Power → Kembali ke Kuis", x: 66, y: 36, w: 26, h: 9, target: "07" }
+        ]
+      },
+      {
+        id: "09", chapter: "quiz", chapterLabel: "2. Materi & Kuis Power-Up",
+        title: "Dynamic Random Reward — Mystery Chest", scene: "MicrolearningScene.unity",
+        file: "screenshots/09_quiz_mystery_chest.png",
+        desc: "Peti Misteri yang muncul setiap pemain menuntaskan 4 soal (Soal #4, #8, #12). Pemain menekan 'Buka Peti!' untuk memperoleh 1 Power-Up acak berbobot 25%/item.",
+        features: [
+          "Gameplay berhenti sementara hingga pemain membuka peti dan menekan 'Klaim Hadiah'.",
+          "Jika item terpilih sudah mencapai batas maksimum (2/2), sistem otomatis re-roll ke item lain yang masih tersedia.",
+          "Jika seluruh 4 Power-Up sudah penuh (8/8), pemain mendapat kompensasi +25 XP & +25 Koin."
+        ],
+        hotspots: [
+          { label: "Buka Peti! → Lanjut ke Recovery Card", x: 12, y: 78, w: 76, h: 10, target: "10" }
+        ]
+      },
+      {
+        id: "10", chapter: "quiz", chapterLabel: "2. Materi & Kuis Power-Up",
+        title: "Bonus Drop — Heart Recovery Card", scene: "MicrolearningScene.unity",
+        file: "screenshots/10_quiz_recovery_card.png",
+        desc: "Kartu bonus pemulihan hati (+1 HP) di pertengahan sesi kuis (Soal #6 & #11) yang tidak bertabrakan dengan Mystery Chest maupun Checkpoint.",
+        features: [
+          "Memulihkan +1 HP jika nyawa siswa belum penuh.",
+          "Jika HP sudah penuh (3/3), otomatis berganti menjadi bonus +25 XP & +15 Koin.",
+          "Dilengkapi halo cahaya radial transparan dan maskot WELAI ceria."
+        ],
+        hotspots: [
+          { label: "Ambil Bonus → Lanjut ke Checkpoint", x: 14, y: 69, w: 72, h: 9, target: "11" }
+        ]
+      },
+      {
+        id: "11", chapter: "quiz", chapterLabel: "2. Materi & Kuis Power-Up",
+        title: "Checkpoint Intermission", scene: "MicrolearningScene.unity",
+        file: "screenshots/11_quiz_checkpoint.png",
+        desc: "Perhentian motivasi tiap 5 soal (Soal #5 & #10) yang merangkum progres petualangan, perolehan XP sementara, sisa HP, dan hadiah bonus checkpoint.",
+        features: [
+          "Menampilkan progress bar visual (5/15 soal) serta hadiah +15 XP & +10 Koin.",
+          "Menjaga ritme belajar siswa SMP agar tidak jenuh selama 15 soal."
+        ],
+        hotspots: [
+          { label: "Lanjut Petualangan → Simulasi Out-of-HP", x: 14, y: 74, w: 72, h: 9, target: "12" }
+        ]
+      },
+      {
+        id: "12", chapter: "quiz", chapterLabel: "2. Materi & Kuis Power-Up",
+        title: "Out-of-HP Rescue (Bayar 100 Koin)", scene: "MicrolearningScene.unity",
+        file: "screenshots/12_quiz_out_of_hp_rescue.png",
+        desc: "Modal penyelamatan ketika HP habis (0/3). Siswa dapat memilih membayar 100 Koin untuk memulihkan +1 HP Cadangan (maksimal 1× per sesi) atau melihat ringkasan hasil.",
+        features: [
+          "Menjaga keseimbangan ekonomi koin: tidak ada pemulihan HP gratis tak terbatas.",
+          "Menampilkan jumlah koin saat ini serta validasi otomatis jika koin kurang dari 100.",
+          "Batas 1× per sesi kuis mencegah eksploitasi."
+        ],
+        hotspots: [
+          { label: "Pulihkan +1 HP / Lihat Ringkasan → Result", x: 14, y: 63, w: 72, h: 16, target: "13" }
+        ]
+      },
+      {
+        id: "13", chapter: "quiz", chapterLabel: "2. Materi & Kuis Power-Up",
+        title: "Mission Result — Selebrasi 3 Bintang", scene: "MicrolearningScene.unity",
+        file: "screenshots/13_quiz_mission_result.png",
+        desc: "Layar selebrasi akhir modul yang menampilkan perolehan 1–3 bintang, total XP & Koin, akurasi jawaban, bonus pengulangan, serta tombol lanjut ke modul berikutnya.",
+        features: [
+          "Otomatis membuka modul selanjutnya di Learning Path saat target tercapai.",
+          "Menyimpan skor terbaik, memperbarui Daily Quest, dan memicu Achievement secara real-time."
+        ],
+        hotspots: [
+          { label: "Lanjut Modul / Kembali ke Peta", x: 12, y: 74, w: 76, h: 16, target: "04" }
+        ]
+      },
+      {
+        id: "14", chapter: "minigame", chapterLabel: "3. Arena 4 Mini-Game",
+        title: "Arena Practice Hub", scene: "CodingMapScene.unity",
+        file: "screenshots/14_practice_hub.png",
+        desc: "Hub latihan bebas tanpa sistem nyawa/HP agar siswa dapat bereksperimen algoritma, navigasi robot, debugging kode, dan melatih AI kapan saja tanpa tekanan.",
+        features: [
+          "Menampilkan progres total latihan (mis. 3/16 selesai) serta 4 kartu Mini-Game interaktif.",
+          "Setiap kartu mencantumkan jumlah level/kasus, hadiah XP, dan tombol 'Mainkan →'."
+        ],
+        hotspots: [
+          { label: "Mainkan Coding Puzzle", x: 8, y: 31, w: 84, h: 16, target: "15" },
+          { label: "Mainkan Robot Maze", x: 8, y: 49, w: 84, h: 16, target: "16" },
+          { label: "Mainkan Debugging Challenge", x: 8, y: 67, w: 84, h: 16, target: "17" },
+          { label: "Buka Train Your AI", x: 8, y: 84, w: 84, h: 7, target: "18" },
+          ...BOTTOM_NAV_HOTSPOTS
+        ]
+      },
+      {
+        id: "15", chapter: "minigame", chapterLabel: "3. Arena 4 Mini-Game",
+        title: "Mini-Game 1 — Coding Puzzle", scene: "MiniGameScene.unity",
+        file: "screenshots/15_minigame_coding_puzzle.png",
+        desc: "Permainan menyusun balok perintah visual (Maju, Belok Kiri, Belok Kanan, Ulangi 2×) untuk mengarahkan robot WELAI menuju bendera target dalam 5 level bertingkat.",
+        features: [
+          "Dilengkapi sistem Petunjuk cerdas (BFS non-spoiler) dan penilaian 1–3 bintang berdasarkan efisiensi blok.",
+          "Mendukung ketuk & susun blok dengan animasi langkah robot di grid 5×5.",
+          "Mode Switcher di atas memungkinkan pindah langsung antar 4 mini-game."
+        ],
+        hotspots: [
+          ...MINIGAME_TABS_HOTSPOTS,
+          { label: "Coba Robot Maze →", x: 27, y: 11, w: 22, h: 5, target: "16" }
+        ]
+      },
+      {
+        id: "16", chapter: "minigame", chapterLabel: "3. Arena 4 Mini-Game",
+        title: "Mini-Game 2 — Robot Maze (Cyber Adventure)", scene: "MiniGameScene.unity",
+        file: "screenshots/16_minigame_robot_maze.png",
+        desc: "Labirin petualangan antariksa 2.5D dengan D-Pad arah, pengumpulan kristal energi, dan perintah 'Ulangi 2×' menuju Portal Energi dalam 3 level.",
+        features: [
+          "Menggunakan tema Cyber-Adventure khusus agar harmonis dengan artwork tile 2.5D luar angkasa.",
+          "Menghitung jumlah Tuntas & Percobaan secara bebas tanpa penalti nyawa.",
+          "Dilengkapi tombol Petunjuk, Undo, Hapus, Reset, dan Jalankan."
+        ],
+        hotspots: [
+          ...MINIGAME_TABS_HOTSPOTS
+        ]
+      },
+      {
+        id: "17", chapter: "minigame", chapterLabel: "3. Arena 4 Mini-Game",
+        title: "Mini-Game 3 — Debugging Challenge", scene: "MiniGameScene.unity",
+        file: "screenshots/17_minigame_debugging.png",
+        desc: "Tantangan memperbaiki bug pada 5 kasus program balok visual bergaya Scratch (Variabel, Kondisi, Aksi, Output) yang kini selaras penuh dengan tema cerah Light & Clean.",
+        features: [
+          "Interaksi Drag-and-Drop maupun Tap-to-Swap antara papan Program Robot dan Bank Balok Kode (2×2).",
+          "Eksekusi animatif balok demi balok dengan Live Output preview & umpan balik ramah dari Robot WELAI.",
+          "Mencakup 5 konsep nyata: Logika Kondisi, Perintah Output, Operator Perbandingan, Nama Variabel, dan Aritmetika."
+        ],
+        hotspots: [
+          ...MINIGAME_TABS_HOTSPOTS
+        ]
+      },
+      {
+        id: "18", chapter: "minigame", chapterLabel: "3. Arena 4 Mini-Game",
+        title: "Mini-Game 4 — Train Your AI (Fase 1: Dataset)", scene: "MiniGameScene.unity",
+        file: "screenshots/18_minigame_train_ai_dataset.png",
+        desc: "Lab simulasi Machine Learning interaktif 3 tahap! Pada Fase 1, siswa melabeli 6 spesimen sampah (Kulit Pisang, Botol Plastik, Daun Kering, Kaleng, Sayuran, Kresek) ke kategori Organik / Anorganik.",
+        features: [
+          "3-Step Journey Stepper (1. Dataset → 2. Latih AI → 3. Uji AI) yang edukatif dan mudah dipahami.",
+          "Ilustrasi 3D-flat custom untuk setiap objek + Robot WELAI Coach yang memberi penjelasan instan tiap label.",
+          "Menunjukkan dampak langsung kualitas data ('Data Latih Bersih') terhadap kecerdasan model AI."
+        ],
+        hotspots: [
+          ...MINIGAME_TABS_HOTSPOTS,
+          { label: "Labeli Data → Lanjut Fase 2 (Latih AI)", x: 6, y: 80, w: 88, h: 16, target: "19" }
+        ]
+      },
+      {
+        id: "19", chapter: "minigame", chapterLabel: "3. Arena 4 Mini-Game",
+        title: "Mini-Game 4 — Train Your AI (Fase 2: Latih AI)", scene: "MiniGameScene.unity",
+        file: "screenshots/19_minigame_train_ai_training.png",
+        desc: "Visualisasi Jaringan Saraf Tiruan (Input Fitur: Warna, Bahan, Bentuk → Otak AI → Prediksi Organik/Anorganik) yang melatih model secara animatif berdasarkan dataset siswa.",
+        features: [
+          "Menampilkan metrik Akurasi Belajar (%) dan Tingkat Error secara langsung saat epoch berjalan.",
+          "Sinapsis menyala mengikuti sinyal pembelajaran sehingga siswa memahami cara kerja pelatihan AI secara visual."
+        ],
+        hotspots: [
+          ...MINIGAME_TABS_HOTSPOTS,
+          { label: "Latih Model AI Sekarang! → Fase 3 (Uji AI)", x: 6, y: 84, w: 88, h: 12, target: "20" }
+        ]
+      },
+      {
+        id: "20", chapter: "minigame", chapterLabel: "3. Arena 4 Mini-Game",
+        title: "Mini-Game 4 — Train Your AI (Fase 3: Uji Kamera AI)", scene: "MiniGameScene.unity",
+        file: "screenshots/20_minigame_train_ai_testing.png",
+        desc: "Tahap pengujian model AI menggunakan 3 objek baru yang belum pernah ada di dataset (Kulit Jeruk, Gelas Plastik, Ranting Kayu) lengkap dengan pemindai kamera dan bar probabilitas keyakinan.",
+        features: [
+          "Menampilkan bar probabilitas ganda (Organik 96% vs Anorganik 4%) hasil prediksi model yang baru dilatih.",
+          "Kotak penjelasan 'Kenapa AI Tahu?' menjelaskan pola fitur yang dikenali AI.",
+          "Menyelesaikan 3 objek uji memberi XP & memperbarui statistik Practice Hub."
+        ],
+        hotspots: [
+          ...MINIGAME_TABS_HOTSPOTS,
+          { label: "Uji Objek Berikutnya → Practice Hub", x: 6, y: 84, w: 88, h: 12, target: "14" }
+        ]
+      },
+      {
+        id: "21", chapter: "profile", chapterLabel: "4. Prestasi & Profil",
+        title: "Achievement & Koleksi 31 Badge", scene: "LeaderboardScene.unity",
+        file: "screenshots/21_leaderboard_achievement.png",
+        desc: "Galeri 31 lencana pencapaian (Achievement) yang mencakup progres modul, mini-game, streak, combo kuis, dan eksplorasi AI — lengkap dengan filter kategori dan tombol klaim hadiah XP & Koin.",
+        features: [
+          "Progress bar total pencapaian + filter tab Semua, Belum, dan Spesial.",
+          "Kartu badge siap klaim bersinar emas dengan tombol 'KLAIM +50 XP' dan banner klaim massal di bawah."
+        ],
+        hotspots: [
+          { label: "Kembali ke Home", x: 2, y: 2, w: 12, h: 6, target: "03" },
+          ...BOTTOM_NAV_HOTSPOTS
+        ]
+      },
+      {
+        id: "22", chapter: "profile", chapterLabel: "4. Prestasi & Profil",
+        title: "Profil, Wardrobe Kustomisasi & Pengaturan", scene: "ProfileScene.unity",
+        file: "screenshots/22_profile_wardrobe_settings.png",
+        desc: "Halaman profil siswa yang merangkum Level, Total XP, Streak, jumlah Modul selesai, Badges, Koin, tombol 'Customize Player' (Toko Wardrobe Koin), ganti nama, serta pengaturan suara & musik.",
+        features: [
+          "Tombol 'Customize Player' membuka Wardrobe untuk membeli/memakai aksesori avatar menggunakan Koin.",
+          "Ikon gir kanan atas membuka modal Pengaturan (Volume Musik, Efek Suara, Reset Progres) tanpa fitur dark mode yang membingungkan.",
+          "Menampilkan 6 metrik statistik belajar utama secara bersih dalam satu layar."
+        ],
+        hotspots: [
+          { label: "Kembali ke Home", x: 2, y: 2, w: 12, h: 6, target: "03" },
+          { label: "Lihat Semua Badges → Achievement", x: 8, y: 74, w: 84, h: 15, target: "21" },
+          ...BOTTOM_NAV_HOTSPOTS
+        ]
+      }
+    ];
+
+    const CHAPTERS = [
+      { key: "all", label: "Semua (22)" },
+      { key: "onboarding", label: "1. Home & Map" },
+      { key: "quiz", label: "2. Materi & Kuis" },
+      { key: "minigame", label: "3. 4 Mini-Game" },
+      { key: "profile", label: "4. Profil" }
+    ];
+
+    let currentIdx = 0;
+    let activeChapter = "all";
+    let showHotspots = true;
+
+    function init() {
+      renderChapterTabs();
+      renderScreenList();
+      renderGallery();
+      selectScreenByIndex(0);
+
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "ArrowRight") stepScreen(1);
+        else if (e.key === "ArrowLeft") stepScreen(-1);
+      });
+    }
+
+    function renderChapterTabs() {
+      const box = document.getElementById("chapterTabs");
+      box.innerHTML = CHAPTERS.map(c =>
+        `<button class="chap-btn ${c.key === activeChapter ? 'active' : ''}" onclick="setChapter('${c.key}')">${c.label}</button>`
+      ).join("");
+    }
+
+    function setChapter(key) {
+      activeChapter = key;
+      renderChapterTabs();
+      renderScreenList();
+      const filtered = SCREENS.filter(s => key === "all" || s.chapter === key);
+      if (filtered.length > 0 && (key !== "all" && SCREENS[currentIdx].chapter !== key)) {
+        selectScreenById(filtered[0].id);
+      }
+    }
+
+    function renderScreenList() {
+      const list = document.getElementById("screenList");
+      const filtered = SCREENS.filter(s => activeChapter === "all" || s.chapter === activeChapter);
+      list.innerHTML = filtered.map(s => {
+        const isAct = SCREENS[currentIdx].id === s.id;
+        return `
+          <button class="screen-item ${isAct ? 'active' : ''}" onclick="selectScreenById('${s.id}')">
+            <div class="screen-num">${s.id}</div>
+            <div class="screen-meta">
+              <div class="t">${s.title}</div>
+              <div class="s">${s.scene}</div>
+            </div>
+          </button>`;
+      }).join("");
+    }
+
+    function selectScreenById(id) {
+      const idx = SCREENS.findIndex(s => s.id === id);
+      if (idx >= 0) selectScreenByIndex(idx);
+    }
+
+    function selectScreenByIndex(idx) {
+      currentIdx = (idx + SCREENS.length) % SCREENS.length;
+      const s = SCREENS[currentIdx];
+
+      const img = document.getElementById("phoneImg");
+      img.style.opacity = "0.55";
+      img.src = s.file;
+      img.onload = () => { img.style.opacity = "1"; };
+
+      document.getElementById("counterPill").textContent = `${s.id} / ${SCREENS.length}`;
+      document.getElementById("infoBadges").innerHTML = `
+        <span class="tag tag-blue">Layar #${s.id}</span>
+        <span class="tag tag-purple">${s.chapterLabel}</span>
+        <span class="tag tag-green">${s.scene}</span>
+      `;
+      document.getElementById("infoTitle").textContent = s.title;
+      document.getElementById("infoDesc").textContent = s.desc;
+      document.getElementById("infoFeatures").innerHTML = s.features.map(f => `<li>${f}</li>`).join("");
+
+      // Render clickable hotspots on phone screen
+      const layer = document.getElementById("hotspotLayer");
+      layer.innerHTML = (s.hotspots || []).map(h => `
+        <div class="hotspot"
+             style="left:${h.x}%; top:${h.y}%; width:${h.w}%; height:${h.h}%;"
+             onclick="selectScreenById('${h.target}')">
+          <span class="hotspot-tip">${h.label}</span>
+        </div>
+      `).join("");
+
+      // Render deduplicated quick jump chips
+      const seen = new Set();
+      const chips = [];
+      for (const h of (s.hotspots || [])) {
+        if (seen.has(h.target) || h.target === s.id) continue;
+        seen.add(h.target);
+        const tgt = SCREENS.find(x => x.id === h.target);
+        if (tgt) chips.push(`<button class="jump-chip" onclick="selectScreenById('${tgt.id}')">→ #${tgt.id} ${tgt.title}</button>`);
+      }
+      document.getElementById("jumpChips").innerHTML = chips.join("");
+
+      renderScreenList();
+    }
+
+    function stepScreen(delta) {
+      selectScreenByIndex(currentIdx + delta);
+    }
+
+    function toggleHotspots() {
+      showHotspots = !showHotspots;
+      const vp = document.getElementById("phoneViewport");
+      const btn = document.getElementById("btnToggleHotspots");
+      vp.classList.toggle("show-hotspots", showHotspots);
+      btn.classList.toggle("active", showHotspots);
+      btn.textContent = showHotspots ? "🎯 Hotspot Klik: ON" : "🎯 Hotspot Klik: OFF";
+    }
+
+    function setViewMode(mode) {
+      const isGal = mode === "gallery";
+      document.getElementById("protoWorkspace").classList.toggle("hidden", isGal);
+      document.getElementById("galleryView").classList.toggle("open", isGal);
+      document.getElementById("btnModeProto").classList.toggle("active", !isGal);
+      document.getElementById("btnModeGallery").classList.toggle("active", isGal);
+    }
+
+    function renderGallery() {
+      const grid = document.getElementById("galleryGrid");
+      grid.innerHTML = SCREENS.map(s => `
+        <div class="gal-card" onclick="selectScreenById('${s.id}'); setViewMode('proto');">
+          <img src="${s.file}" alt="${s.title}" loading="lazy" />
+          <div class="gn">LAYAR #${s.id} • ${s.scene}</div>
+          <div class="gt">${s.title}</div>
+          <div class="gs">${s.chapterLabel}</div>
+        </div>
+      `).join("");
+    }
+
+    init();
+  </script>
+</body>
+</html>
